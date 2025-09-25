@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Flight Tracker</h1>
+            <p>Real-time worldwide flight tracking</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-container">
+                <input type="text" id="flightSearch" placeholder="Search by flight number (e.g., AA100)">
+                <button id="searchBtn">Search</button>
+            </div>
+            <div class="filter-container">
+                <select id="countryFilter">
+                    <option value="">All Countries</option>
+                </select>
+                <select id="airlineFilter">
+                    <option value="">All Airlines</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="map-container">
+                <div id="map"></div>
+                <div id="loading" class="loading">Loading flight data...</div>
+            </div>
+            <div class="sidebar">
+                <div class="flight-info">
+                    <h3>Flight Information</h3>
+                    <div id="flightDetails">
+                        <p>Select a flight to view details</p>
+                    </div>
+                </div>
+                <div class="flight-list">
+                    <h3>Active Flights</h3>
+                    <div id="flightList" class="flight-list-container">
+                        <p>Loading flights...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Flight Tracker - Real-time flight data</p>
+        </footer>
+    </div>
+
+    <script src="simple-script.js"></script>
+</body>
+</html>
