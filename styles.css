@@ -1,0 +1,449 @@
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+    min-height: 100vh;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header */
+header {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1rem 2rem;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    color: #2c3e50;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+header p {
+    color: #7f8c8d;
+    font-size: 1.1rem;
+}
+
+/* Controls */
+.controls {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.search-container {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-container input {
+    padding: 0.75rem;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    width: 250px;
+    transition: border-color 0.3s;
+}
+
+.search-container input:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+.search-container button, .filter-container select {
+    padding: 0.75rem 1.5rem;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+.search-container button:hover {
+    background: #2980b9;
+}
+
+.filter-container {
+    display: flex;
+    gap: 1rem;
+}
+
+.filter-container select {
+    background: #34495e;
+    color: white;
+}
+
+.filter-container select:hover {
+    background: #2c3e50;
+}
+
+/* Main content */
+.main-content {
+    flex: 1;
+    display: flex;
+    height: calc(100vh - 200px);
+}
+
+.map-container {
+    flex: 2;
+    position: relative;
+    min-height: 500px;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px 0 0 8px;
+    z-index: 1;
+}
+
+/* Simple map styles */
+.simple-map {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px 0 0 8px;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.simple-map h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 0.5rem;
+}
+
+.flight-positions {
+    display: grid;
+    gap: 1rem;
+    max-height: calc(100% - 60px);
+    overflow-y: auto;
+}
+
+.flight-position-item {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 0.3s;
+    border-left: 4px solid #3498db;
+}
+
+.flight-position-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.flight-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.flight-number {
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: #2c3e50;
+}
+
+.airline-name {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.flight-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-active {
+    background: #d5f4e6;
+    color: #27ae60;
+}
+
+.status-delayed {
+    background: #fdf2f2;
+    color: #e74c3c;
+}
+
+.flight-route {
+    margin: 0.5rem 0;
+}
+
+.route-info {
+    color: #34495e;
+    font-size: 1rem;
+}
+
+.flight-details-mini {
+    display: flex;
+    gap: 1rem;
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.position-info {
+    color: #95a5a6;
+    font-size: 0.8rem;
+}
+
+.loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255, 255, 255, 0.95);
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    font-size: 1.2rem;
+    color: #2c3e50;
+    display: none;
+}
+
+.loading.show {
+    display: block;
+}
+
+/* Sidebar */
+.sidebar {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 400px;
+    overflow-y: auto;
+}
+
+.flight-info, .flight-list {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.flight-info h3, .flight-list h3 {
+    color: #2c3e50;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 0.5rem;
+}
+
+#flightDetails {
+    color: #7f8c8d;
+    line-height: 1.6;
+}
+
+.flight-details-content {
+    color: #2c3e50;
+}
+
+.flight-details-content .detail-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.flight-details-content .detail-row:last-child {
+    border-bottom: none;
+}
+
+.flight-details-content .detail-label {
+    font-weight: bold;
+    color: #34495e;
+    min-width: 120px;
+}
+
+.flight-list-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.flight-item {
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-left: 4px solid #3498db;
+}
+
+.flight-item:hover {
+    background: #e3f2fd;
+    transform: translateX(5px);
+}
+
+.flight-item.selected {
+    background: #3498db;
+    color: white;
+}
+
+.flight-number {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.flight-route {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.flight-item.selected .flight-route {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.flight-progress {
+    margin-top: 0.5rem;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #ecf0f1;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #27ae60;
+    transition: width 0.3s ease;
+}
+
+.flight-item.selected .progress-bar {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.flight-item.selected .progress-fill {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+/* Footer */
+footer {
+    background: rgba(255, 255, 255, 0.95);
+    text-align: center;
+    padding: 1rem;
+    color: #7f8c8d;
+}
+
+/* Custom map popup styles */
+.custom-popup {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.custom-popup .popup-title {
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.custom-popup .popup-content {
+    color: #7f8c8d;
+    line-height: 1.4;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .main-content {
+        flex-direction: column;
+        height: auto;
+    }
+    
+    .sidebar {
+        max-width: none;
+        order: -1;
+    }
+    
+    #map, .simple-map {
+        min-height: 400px;
+        border-radius: 0;
+    }
+    
+    .controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-container {
+        justify-content: center;
+    }
+    
+    .search-container input {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .filter-container {
+        justify-content: center;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .flight-details-mini {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .flight-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+}
+
+/* Error states */
+.error {
+    color: #e74c3c;
+    background: #fdf2f2;
+    padding: 1rem;
+    border-radius: 6px;
+    border-left: 4px solid #e74c3c;
+    margin: 1rem 0;
+}
+
+.success {
+    color: #27ae60;
+    background: #f0f9f0;
+    padding: 1rem;
+    border-radius: 6px;
+    border-left: 4px solid #27ae60;
+    margin: 1rem 0;
+}
