@@ -1,59 +1,172 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flight Tracker</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlightTracker</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css?v=20260609d">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Flight Tracker</h1>
-            <p>Real-time worldwide flight tracking</p>
-        </header>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="radar"></i>
+        </div>
+        <div>
+          <h1>FlightTracker</h1>
+          <p id="sourceSubtitle">Live aircraft positions</p>
+        </div>
+      </div>
 
-        <div class="controls">
-            <div class="search-container">
-                <input type="text" id="flightSearch" placeholder="Search by flight number (e.g., AA100)">
-                <button id="searchBtn">Search</button>
-            </div>
-            <div class="filter-container">
-                <select id="countryFilter">
-                    <option value="">All Countries</option>
-                </select>
-                <select id="airlineFilter">
-                    <option value="">All Airlines</option>
-                </select>
-            </div>
+      <div class="topbar-status">
+        <span id="sourceBadge" class="source-badge source-loading">Connecting</span>
+        <span id="updatedAt" class="updated-at">Waiting for data</span>
+        <button id="refreshBtn" class="icon-button" type="button" title="Refresh now" aria-label="Refresh now">
+          <i data-lucide="refresh-cw"></i>
+        </button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Flight controls">
+      <label class="search-field" for="flightSearch">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <input id="flightSearch" type="search" placeholder="Search callsign or ICAO24">
+      </label>
+
+      <div class="control-group">
+        <label for="regionSelect">Region</label>
+        <select id="regionSelect"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="statusFilter">Traffic</label>
+        <select id="statusFilter">
+          <option value="airborne">Airborne</option>
+          <option value="all">All aircraft</option>
+          <option value="fresh">Fresh only</option>
+          <option value="ground">On ground</option>
+        </select>
+      </div>
+
+      <div class="control-group altitude-control">
+        <label for="altitudeFilter">Min altitude</label>
+        <input id="altitudeFilter" type="range" min="0" max="45000" value="0" step="5000">
+        <output id="altitudeOutput" for="altitudeFilter">0 ft</output>
+      </div>
+
+      <div class="segmented-control" role="tablist" aria-label="View">
+        <button id="globeModeBtn" class="active" type="button" role="tab" aria-selected="true">
+          <i data-lucide="globe-2"></i>
+          3D Globe
+        </button>
+        <button id="mapModeBtn" type="button" role="tab" aria-selected="false">
+          <i data-lucide="map"></i>
+          2D Map
+        </button>
+      </div>
+    </section>
+
+    <main class="dashboard">
+      <section class="visual-pane" aria-label="Flight visualization">
+        <div class="metric-strip" aria-live="polite">
+          <div class="metric">
+            <span class="metric-label">Returned</span>
+            <strong id="metricReturned">--</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Airborne</span>
+            <strong id="metricAirborne">--</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Fresh</span>
+            <strong id="metricFresh">--</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Avg Age</span>
+            <strong id="metricAge">--</strong>
+          </div>
         </div>
 
-        <div class="main-content">
-            <div class="map-container">
-                <div id="map"></div>
-                <div id="loading" class="loading">Loading flight data...</div>
+        <div class="view-stage">
+          <div id="globeView" class="view-surface active">
+            <canvas id="globeCanvas"></canvas>
+            <div id="globeHint" class="globe-hint">Drag to rotate. Scroll to zoom.</div>
+            <div id="focusBadge" class="focus-badge hidden">
+              <span>Globe Focus</span>
+              <strong id="focusCallsign">--</strong>
             </div>
-            <div class="sidebar">
-                <div class="flight-info">
-                    <h3>Flight Information</h3>
-                    <div id="flightDetails">
-                        <p>Select a flight to view details</p>
-                    </div>
-                </div>
-                <div class="flight-list">
-                    <h3>Active Flights</h3>
-                    <div id="flightList" class="flight-list-container">
-                        <p>Loading flights...</p>
-                    </div>
-                </div>
-            </div>
+          </div>
+          <div id="mapView" class="view-surface">
+            <div id="map"></div>
+          </div>
+          <div id="loadingOverlay" class="loading-overlay">
+            <div class="loader"></div>
+            <span>Loading aircraft positions</span>
+          </div>
+          <div id="emptyState" class="empty-state hidden">
+            <i data-lucide="radar"></i>
+            <strong>No aircraft match the current filters</strong>
+          </div>
         </div>
+      </section>
 
-        <footer>
-            <p>&copy; 2024 Flight Tracker - Real-time flight data</p>
-        </footer>
-    </div>
+      <aside class="inspector" aria-label="Flight details">
+        <section class="panel selected-panel">
+          <div class="panel-heading">
+            <h2>Selected Aircraft</h2>
+            <div class="panel-heading-actions">
+              <span id="selectedQuality" class="quality-pill">None</span>
+              <button id="clearSelectionBtn" class="mini-icon-button hidden" type="button" title="Clear selection" aria-label="Clear selection">
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+          </div>
+          <div id="flightDetails" class="details-empty">
+            Select an aircraft on the globe, map, or list.
+          </div>
+        </section>
 
-    <script src="simple-script.js"></script>
+        <section class="panel assessment-panel">
+          <div class="panel-heading">
+            <h2>Tracking Readiness</h2>
+            <span id="readinessPill" class="quality-pill">Checking</span>
+          </div>
+          <p id="assessmentVerdict">Waiting for source assessment.</p>
+          <dl class="assessment-grid">
+            <div>
+              <dt>Position feed</dt>
+              <dd id="positionReadiness">--</dd>
+            </div>
+            <div>
+              <dt>Route feed</dt>
+              <dd id="routeReadiness">--</dd>
+            </div>
+            <div>
+              <dt>Rate limit</dt>
+              <dd id="rateLimit">--</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel list-panel">
+          <div class="panel-heading">
+            <h2>Aircraft</h2>
+            <span id="listCount" class="list-count">0</span>
+          </div>
+          <div id="flightList" class="flight-list" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.1/build/three.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="config.js?v=20260609"></script>
+  <script src="script.js?v=20260609i"></script>
 </body>
 </html>

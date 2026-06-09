@@ -1,0 +1,19 @@
+{
+  "name": "flight-tracker",
+  "version": "2.0.0",
+  "description": "Live aircraft position dashboard with 3D globe and 2D map views.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js"
+  },
+  "keywords": [
+    "flight-tracker",
+    "opensky",
+    "ads-b",
+    "threejs",
+    "leaflet"
+  ],
+  "license": "MIT"
+}
