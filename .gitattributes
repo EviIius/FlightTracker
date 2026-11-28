@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Output of `npm run data`: collapsed in diffs and left out of the language stats.
+public/data/** linguist-generated=true
+
+*.png binary
+*.jpg binary
+*.woff2 binary

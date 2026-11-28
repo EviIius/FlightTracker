@@ -1,0 +1,5 @@
+dist
+dist-server
+public/data
+.cache
+package-lock.json
