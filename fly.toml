@@ -1,0 +1,32 @@
+# Fly.io deployment (https://fly.io/docs/reference/configuration/). One machine serves the
+# site and the API. First deploy:
+#   fly launch --copy-config --no-deploy        # pick a unique app name and a region
+#   fly secrets set OPENSKY_CLIENT_ID=... OPENSKY_CLIENT_SECRET=...
+#   fly deploy
+app = "flighttracker"
+primary_region = "iad"
+
+[build]
+
+[env]
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Machines sleep when nobody is watching; the first visitor wakes one in a second or two.
+  # No visitors also means no upstream calls, so idle time costs no API credits.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

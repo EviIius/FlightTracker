@@ -1,3 +1,21 @@
+# Dependencies and build output
 node_modules/
-server.out.log
-server.err.log
+dist/
+dist-server/
+
+# Data pipeline downloads (npm run data); the published output in public/data is committed
+.cache/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and OS noise
+*.log
+.DS_Store
