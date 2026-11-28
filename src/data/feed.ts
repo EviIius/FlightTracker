@@ -2,7 +2,7 @@ import type { ApiErrorBody, WireSnapshot } from '../../shared/types.ts';
 import { decodeSnapshot } from '../../shared/wire.ts';
 import type { FromSimWorker, ToSimWorker } from '../sim/protocol.ts';
 import type { LegTable } from '../sim/schedule.ts';
-import { loadReference, type ReferenceData } from './reference.ts';
+import { dataBase, loadReference, type ReferenceData } from './reference.ts';
 import { simNow, trafficNow, useApp, type Mode } from './store.ts';
 import { traffic } from './traffic.ts';
 
@@ -75,7 +75,7 @@ class Simulation {
       this.worker.onmessage = (event: MessageEvent<FromSimWorker>) => this.onMessage(event.data);
       this.worker.onerror = (event) => this.fail(event.message || 'Simulation worker crashed');
       const { clock } = useApp.getState();
-      this.send({ type: 'init', baseUrl: import.meta.env.BASE_URL, speed: clock.speed, simTime: simNow(clock) });
+      this.send({ type: 'init', baseUrl: dataBase(), speed: clock.speed, simTime: simNow(clock) });
       useApp.getState().setFeed({ state: 'loading', provider: 'simulation', message: 'Building today’s schedule…' });
     } else {
       this.send({ type: 'resume' });
