@@ -1318,12 +1318,32 @@ p {
 
 /* Map chrome ──────────────────────────────────────────────────────────────── */
 
+/*
+ * The dock centres itself in the map area that open side panels leave free, keeping clear
+ * of the zoom controls, and wraps rather than sliding under a panel when space runs out.
+ */
+.app.has-selection {
+  --dock-start: calc(380px + 2 * var(--gap));
+}
+
+.app.has-panel {
+  --dock-end: calc(360px + 2 * var(--gap));
+}
+
+.app.has-selection.has-panel .legend {
+  display: none;
+}
+
 .dock {
   position: absolute;
-  left: 50%;
+  left: max(var(--dock-start, 0px), 64px);
+  right: max(var(--dock-end, 0px), 64px);
   bottom: 14px;
-  transform: translateX(-50%);
+  width: fit-content;
+  margin-inline: auto;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   align-items: stretch;
   z-index: 10;
@@ -1566,8 +1586,19 @@ p {
   .status-detail {
     max-width: 170px;
   }
-  .tool-label {
+  .app.has-selection .legend,
+  .app.has-panel .legend,
+  .app.has-selection.has-panel .dock {
     display: none;
+  }
+  /* Icon-only, but the label still names the button for screen readers. */
+  .tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .tool {
     padding: 0 9px;
@@ -1631,8 +1662,9 @@ p {
   .dock {
     left: var(--gap);
     right: calc(var(--gap) + 52px);
-    transform: none;
-    flex-wrap: wrap;
+    width: auto;
+    margin-inline: 0;
+    justify-content: flex-start;
     align-items: flex-end;
   }
   .segmented-dock {

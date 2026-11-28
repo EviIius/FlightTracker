@@ -39,5 +39,10 @@ export function writeUrlState(state: { flight: string | null; hex: string | null
   params.delete('at');
   const query = params.toString();
   const next = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
-  if (next !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, '', next);
+  if (next === `${location.pathname}${location.search}${location.hash}`) return;
+  try {
+    history.replaceState(null, '', next);
+  } catch {
+    // Sandboxed frames (embeds, previews) may refuse URL changes; the app works without them.
+  }
 }

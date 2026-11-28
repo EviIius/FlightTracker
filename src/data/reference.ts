@@ -52,7 +52,14 @@ export interface DataMeta {
   report: Record<string, Record<string, number | string>>;
 }
 
-export const dataUrl = (path: string) => `${import.meta.env.BASE_URL}data/${path}`;
+/**
+ * Absolute URL of a published data file. Absolute because some readers (MapLibre's and
+ * our own workers) resolve relative URLs against their script, not the page, which
+ * matters when the site is built with a relative base (BASE_PATH=./).
+ */
+export const dataBase = () =>
+  new URL(import.meta.env.BASE_URL, typeof document === 'undefined' ? self.location.href : document.baseURI).href;
+export const dataUrl = (path: string) => `${dataBase()}data/${path}`;
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(dataUrl(path));
