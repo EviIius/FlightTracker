@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-server
+.cache
+coverage
+test-results
+playwright-report
+.git
+.github
+.env
+.env.*
+!.env.example
+*.log
+docs

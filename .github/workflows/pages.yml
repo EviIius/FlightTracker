@@ -1,0 +1,55 @@
+# Publishes the frontend to GitHub Pages as a static site.
+#
+# With no server, the site runs in simulation mode. To show live data as well, host the
+# server somewhere (see docs/DEPLOY.md), allow this site's origin there (ALLOWED_ORIGINS),
+# and set a repository variable LIVE_API_URL to the server's URL.
+#
+# One-time setup: Settings → Pages → Source: GitHub Actions. Then run this workflow from
+# the Actions tab, or uncomment `push` below to publish on every push to main.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build the static site
+        run: npx tsc -b && npx vite build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          VITE_LIVE_API: ${{ vars.LIVE_API_URL || 'off' }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

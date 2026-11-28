@@ -1,19 +1,63 @@
 {
-  "name": "flight-tracker",
-  "version": "2.0.0",
-  "description": "Live aircraft position dashboard with 3D globe and 2D map views.",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "check": "node --check server.js"
+  "name": "flighttracker",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Real-time global flight tracker: globe + flat map, live ADS-B with a deterministic simulation fallback.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jake Brulato",
+  "engines": {
+    "node": ">=22.12"
   },
-  "keywords": [
-    "flight-tracker",
-    "opensky",
-    "ads-b",
-    "threejs",
-    "leaflet"
-  ],
-  "license": "MIT"
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:web": "vite",
+    "dev:api": "tsx watch server/node.ts",
+    "build": "tsc -b && vite build && npm run build:server",
+    "start": "node dist-server/node.js",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "data": "tsx scripts/build-data.ts",
+    "format": "prettier --write .",
+    "mock:upstream": "tsx scripts/mock-upstream.ts",
+    "dev:mock": "concurrently -k -n mock,api,web -c yellow,cyan,magenta \"npm:mock:upstream\" \"npm:dev:api:mock\" \"npm:dev:web\"",
+    "dev:api:mock": "cross-env OPENSKY_BASE_URL=http://localhost:8790/opensky ADSBX_BASE_URL=http://localhost:8790/adsbx OPENSKY_MIN_INTERVAL_S=20 STATIC_DIR= tsx watch server/node.ts",
+    "build:server": "vite build --ssr server/node.ts --outDir dist-server --emptyOutDir",
+    "screenshots": "tsx scripts/screenshots.ts"
+  },
+  "dependencies": {
+    "@deck.gl/core": "9.4.2",
+    "@deck.gl/extensions": "9.4.2",
+    "@deck.gl/layers": "9.4.2",
+    "@deck.gl/maplibre": "9.4.2",
+    "@fontsource/b612": "5.3.0",
+    "lucide-react": "1.83.0",
+    "maplibre-gl": "6.20.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "concurrently": "10.0.7",
+    "cross-env": "^10.1.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
 }

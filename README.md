@@ -1,121 +1,147 @@
 # FlightTracker
 
-FlightTracker is a live aircraft-position dashboard with a 3D globe, a 2D map, searchable aircraft lists, and a built-in data-quality assessment.
+![About 12,000 aircraft over the Atlantic on the FlightTracker globe, coloured by altitude](docs/screenshots/globe.png)
 
-## What Changed
+A flight tracker for the whole planet, on a 3D globe or a flat map. It shows live ADS-B traffic from the [OpenSky Network](https://opensky-network.org) and [adsb.lol](https://adsb.lol). When live data isn't available it says so and switches to a deterministic simulation of a full day of scheduled flights (about 115,000 of them), built from real routes.
 
-- Added a Node backend proxy at `/api/flights` so the browser no longer calls third-party flight APIs directly.
-- Uses OpenSky Network live state vectors for current aircraft positions.
-- Adds server-side caching, rate-limit metadata, optional OpenSky OAuth credentials, and a demo fallback.
-- Rebuilt the frontend as an operational dashboard with:
-  - 3D Three.js globe
-  - 2D Leaflet map
-  - live metrics
-  - search and filters
-  - selected-aircraft inspector
-  - selected-aircraft globe focus
-  - 2D/3D selected-track overlays
-  - selected-aircraft persistence across refreshes and reloads
-  - tracking-readiness assessment
+<!-- Live demo: add the URL here once it's deployed (see docs/DEPLOY.md). -->
 
-## Run
+## What you can do
+
+- **Find anything.** Search by flight number (`BA117` or `BAW117`), callsign, registration, ICAO address, aircraft type, airport or airline. Press `/`, or `Ctrl K` (`⌘K` on a Mac).
+- **Open a flight.** See its route and progress, altitude, speed and vertical rate, an altitude profile (the whole planned trip in the simulation, what was actually received in live mode), the aircraft type and registration, and the track it has flown.
+- **Follow it** (`F`) while the map keeps it centred, or filter the sky by airline, altitude band, aircraft class, ground traffic or emergencies.
+- **Switch projections** (`G`) between the globe and a flat map; airports, runways and callsign labels appear as you zoom in, and night shading follows the sun.
+- **Share what you're looking at.** The URL carries the selected flight, the projection and the camera, e.g. `?flight=UAL1&map=flat`.
+- **Speed up time** in the simulation (60× or 600×) to watch a day of traffic roll across the planet.
+
+It works with a keyboard alone, on phones (panels become bottom sheets) and with reduced motion turned on.
+
+<p>
+  <img src="docs/screenshots/flight.png" height="400" alt="A selected flight on the flat map: its flown track, the rest of the route to Brisbane, and the flight panel">
+  <img src="docs/screenshots/mobile.png" height="400" alt="The same flight on a phone, with the flight details in a bottom sheet">
+</p>
+
+## Why it was rebuilt
+
+The first version (a Three.js globe, a Leaflet map and a small Node proxy) worked, but its live data was unreliable, and the cause was arithmetic rather than rendering. The proxy refreshed OpenSky's worldwide snapshot every 90 seconds. Each refresh costs 4 API credits, and an anonymous client gets 400 credits a day, so one open tab used up the day's allowance in about two and a half hours. After that the proxy served cached aircraft, then generated ones, so the map changed character from one refresh to the next. It also showed at most 2,500 aircraft.
+
+The rebuild starts from those constraints:
+
+| Problem | What changed |
+| --- | --- |
+| Refresh rate ignored the API quota | The server derives its refresh interval from the daily credit budget: about 15 minutes anonymously, about 90 seconds with a free OpenSky account. However many people are watching, it makes one upstream request per interval ([ADR 0002](docs/decisions/0002-server-side-data-gateway.md)). |
+| Stale data looked frozen or vanished | Between worldwide refreshes, aircraft are dead-reckoned along their reported track. Zooming in to a city switches on a regional feed that refreshes every 15 seconds, and the selected aircraft gets its own lookup. |
+| Live, cached and fake traffic mixed silently | One data mode at a time, always labelled. If live data fails, the app switches to the simulation once, says why, and stays there until you ask to retry ([ADR 0003](docs/decisions/0003-explicit-data-modes.md)). |
+| 2,500-aircraft cap, two map engines | The full worldwide picture (10,000+ aircraft) drawn on the GPU, with one map engine for both projections ([ADR 0005](docs/decisions/0005-maplibre-globe-with-deckgl.md)). |
+| No build, tests or reproducible data | TypeScript throughout, unit and end-to-end tests in CI, and a reference-data pipeline with recorded lineage ([ADR 0006](docs/decisions/0006-committed-reference-data.md)). |
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph browser["Browser"]
+    ui["React UI"] --> store[("Traffic store<br/>typed arrays")]
+    sim["Simulation<br/>Web Worker"] --> store
+    store --> map["MapLibre globe<br/>+ deck.gl layers"]
+  end
+  subgraph server["Node server"]
+    api["/api"] --> cache["Stale-while-revalidate<br/>cache"]
+    cache --> guard["Credit budget, rate limit,<br/>circuit breaker"]
+  end
+  ui -- "live mode" --> api
+  guard --> opensky[("OpenSky Network<br/>worldwide")]
+  guard --> adsblol[("adsb.lol<br/>regional + per-aircraft")]
+  data[("Reference data<br/>routes, airports, schedule")] --> ui
+  data --> sim
+```
+
+- **Server** ([`server/`](server)): a framework-free request handler (Web `Request` in, `Response` out) behind a small Node HTTP server that also serves the built site. Upstream responses are normalized, cached with single-flight loading, and sent to the browser in a columnar format about 45% smaller than row-shaped JSON.
+- **Simulation** ([`src/sim/`](src/sim)): the sky is a pure function of UTC time, computed in a Web Worker from the published schedule, so every visitor sees the same flights in the same places with no server at all ([ADR 0004](docs/decisions/0004-deterministic-simulation.md)).
+- **Rendering** ([`src/map/`](src/map)): aircraft live in a struct-of-arrays store outside React and are drawn by deck.gl icon layers interleaved with MapLibre, at their real altitude. Positions are recomputed only as often as the fastest aircraft would move a third of a pixel at the current zoom.
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and the reasoning behind each major choice in [docs/decisions](docs/decisions).
+
+## Stack
+
+| | Used for | Why |
+| --- | --- | --- |
+| TypeScript 6, Vite 8 | Everything | One language for the site, the server and the data pipeline; types shared across the wire. |
+| React 19, Zustand 5 | Interface and app state | React for panels and search; the 10,000-aircraft hot path stays outside React. |
+| MapLibre GL JS 6 | Basemap, globe and flat projections | Open source, vector tiles, a real globe projection. |
+| deck.gl 9 | Aircraft, trails, routes | GPU instancing with binary attributes; interleaved with MapLibre's depth and projection. |
+| Node 22 | API and static hosting | No framework needed; the server bundle has no runtime dependencies. |
+| Vitest, Playwright | Unit and end-to-end tests | Fast unit tests against recorded API responses; browser tests against the production build. |
+
+Basemap tiles come from [OpenFreeMap](https://openfreemap.org) (no key, no quota), with a bundled Natural Earth layer so the globe stays readable if the tile host is down. The interface is set in [B612](https://b612-font.com), the typeface Airbus designed for cockpit displays.
+
+## Run it locally
+
+You need Node 22.12 or newer.
 
 ```bash
-npm start
+npm ci
+npm run dev
 ```
 
-Open:
-
-```text
-http://127.0.0.1:3000
-```
-
-No install step is required for the local server because it uses Node's built-in modules. The frontend loads Three.js, Leaflet, and Lucide from CDNs.
-
-## Optional OpenSky Credentials
-
-Anonymous OpenSky access works for local testing, but it is rate-limited. For authenticated access, set:
+The site runs on http://localhost:5173 and the API on port 8787, using anonymous OpenSky access and adsb.lol. Add `?mode=sim` to the URL for the simulation.
 
 ```bash
-OPENSKY_CLIENT_ID=your-client-id
-OPENSKY_CLIENT_SECRET=your-client-secret
+npm run dev:mock   # the same, against an offline mock of both providers: no network, no quotas
 ```
 
-Then restart the server.
+To get a worldwide refresh every ~90 seconds instead of ~15 minutes, create a free OpenSky account, add an API client, and put its credentials in a `.env` file (see [`.env.example`](.env.example)).
 
-Useful server settings:
+## Test
 
 ```bash
-PORT=3000
-FLIGHT_CACHE_TTL_MS=90000
-FLIGHT_LIMIT=2500
+npm run typecheck && npm run lint
+npm test            # unit tests (Vitest)
+npm run build && npm run test:e2e
 ```
 
-## Data Accuracy Assessment
+The unit tests cover geodesy, simulation determinism, provider parsing against real responses recorded from OpenSky and adsb.lol, the cache, backoff and credit-budget logic, the wire format and the client-side store. The end-to-end tests run the production build in Chromium against the offline mock: simulation and search, live mode, the fallback when live data fails, and keyboard control. [CI](.github/workflows/ci.yml) runs all of it on every push and pull request.
 
-The current live feed is enough for a useful situational map of aircraft positions. It is not enough by itself for full airline-style real-time tracking.
+## Deploy
 
-OpenSky state vectors include useful live fields such as ICAO24, callsign, country of origin, latitude, longitude, altitude, velocity, heading, vertical rate, on-ground state, squawk, signal source, and category.
+The production build is one Node process that serves the site and the API:
 
-When a live aircraft is selected, FlightTracker draws the evidence it actually has:
-
-- observed in-session trail points after refreshes
-- a forward projected track based on current heading and speed
-- a full route line only when a route-capable data source supplies endpoint/path coordinates
-
-The selected aircraft is preserved by ICAO24/callsign through API refreshes and browser reloads. If a plane temporarily disappears from the feed, the app keeps the last-known selected state until the aircraft reappears or the selection is cleared.
-
-OpenSky state vectors do not include:
-
-- departure airport
-- arrival airport
-- route geometry
-- gate or terminal
-- scheduled, estimated, or actual arrival/departure times
-- delay or cancellation state
-
-For production-grade flight tracking, combine ADS-B position data with a commercial route/status provider such as FlightAware AeroAPI, Cirium, OAG, RadarBox, or ADS-B Exchange, then reconcile by ICAO24, callsign, and timestamp.
-
-References:
-
-- [OpenSky API documentation](https://openskynetwork.github.io/opensky-api/)
-- [OpenSky REST API documentation](https://openskynetwork.github.io/opensky-api/rest.html)
-
-## File Structure
-
-```text
-FlightTracker/
-├── assets/
-│   ├── earth-blue-marble.jpg
-│   └── earth-night.jpg
-├── config.js
-├── index.html
-├── package.json
-├── script.js
-├── server.js
-├── styles.css
-└── README.md
+```bash
+npm run build && npm start      # http://localhost:8787
 ```
 
-## API
+It runs anywhere Node or Docker does. The repository includes a [Dockerfile](Dockerfile), a [Fly.io config](fly.toml) and a [GitHub Pages workflow](.github/workflows/pages.yml) for a static, simulation-only build that can optionally point at an API hosted elsewhere. [docs/DEPLOY.md](docs/DEPLOY.md) compares the options, including embedding the tracker in an existing website.
 
-```text
-GET /api/health
-GET /api/regions
-GET /api/flights?region=global&limit=2500
+## Data
+
+| Source | Used for | License |
+| --- | --- | --- |
+| [OpenSky Network](https://opensky-network.org) | Worldwide live positions | Free for non-commercial use |
+| [adsb.lol](https://adsb.lol) | Regional and per-aircraft live data | ODbL 1.0 |
+| [Virtual Radar Server standing data](https://github.com/vradarserver/standing-data) | Routes, airlines, aircraft types, fleets | CC0 1.0 |
+| [OurAirports](https://ourairports.com/data/) | Airport size and scheduled service | Public domain |
+| [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org), [OpenStreetMap](https://www.openstreetmap.org/copyright) | Basemap tiles | ODbL (OSM data) |
+| [Natural Earth](https://www.naturalearthdata.com) | Offline ocean layer | Public domain |
+
+`npm run data` rebuilds everything in [`public/data`](public/data) from pinned sources and writes a lineage and quality report to [`public/data/meta.json`](public/data/meta.json). Details in [docs/data-sources.md](docs/data-sources.md).
+
+## Layout
+
+```
+server/        API: config, handler, cache, provider adapters, Node entry point
+shared/        Types, wire format and geodesy shared by the server and the browser
+src/
+  app/         App shell, keyboard shortcuts, URL state
+  components/  Panels, search, flight details, status
+  data/        Feeds, traffic store, reference data, route lookup
+  map/         Map style, deck.gl renderer, overlays
+  sim/         Simulation engine, flight profiles, schedule, worker
+scripts/       Data pipeline and the offline mock of the live providers
+tests/         Unit tests and recorded API fixtures
+e2e/           Playwright tests
+docs/          Architecture, deployment, data sources, decision records
 ```
 
-Supported regions:
+## License
 
-- `global`
-- `north_america`
-- `europe`
-- `atlantic`
-- `asia_pacific`
-
-The `/api/flights` response includes:
-
-- `flights`: normalized aircraft records
-- `meta`: source, cache, rate-limit, and region metadata
-- `assessment`: readiness and data-gap analysis
-- `regions`: available region options
+[MIT](LICENSE). Data and map tiles keep their own licenses (above). Not for navigation or operational use: positions can be delayed, incomplete or wrong.
