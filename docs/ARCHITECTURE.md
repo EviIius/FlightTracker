@@ -128,7 +128,8 @@ The same engine powers the offline mock of OpenSky and adsb.lol ([`scripts/mock-
 - **Projection-aware headings.** Icon rotation depends on the projection; the globe and flat maps need different angle conventions.
 - **Adaptive update rate.** Positions are recomputed only when the fastest aircraft would have moved a third of a pixel at the current zoom: rarely at globe scale, every frame when zoomed in on an airport.
 - **Trails and routes.** Each aircraft keeps up to 64 track points at least 20 s apart. The selected flight's track is drawn as segments coloured by altitude; its planned or looked-up route is a great-circle arc.
-- **Labels and overlays.** Callsign labels appear from zoom 7.5 (at most 350 at a time). Night shading is a set of bands around the solar terminator, recomputed every minute.
+- **Labels and overlays.** Callsign labels appear from zoom 7.5 (at most 350 at a time).
+- **Day and night.** `src/domain/sun.ts` places the sun with NOAA's solar position algorithm (about 0.01°, unit-tested against 2026's equinoxes and solstices and New York's published sunrise and sunset). `src/map/daylight.ts` shades every pixel of a 512 × 512 Web Mercator canvas by the sun's elevation there, through a lookup table with a fixed dither so the twilight gradient doesn't band, and MapLibre drapes it over the globe or flat map as a canvas source below the labels. It follows the traffic clock: in real time it redraws every 30 seconds of clock time, and at 600× four times a second, so night sweeps visibly around the globe.
 
 The React tree never re-renders per frame: the traffic store and renderer live outside it, and panels subscribe to small Zustand slices such as the selected flight and the feed status.
 

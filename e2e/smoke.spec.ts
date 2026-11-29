@@ -37,6 +37,8 @@ test('simulation: renders thousands of aircraft and opens a flight from search',
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('progressbar', { name: 'Flight progress' })).toBeVisible();
   await expect(panel.getByText('Altitude', { exact: true })).toBeVisible();
+  // Sunlight at the aircraft, from the same clock as the day-and-night shading.
+  await expect(panel.getByText(/^(Day|Night|Civil twilight|Nautical twilight|Astronomical twilight), sun /)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`flight=${callsign}`));
 });
 

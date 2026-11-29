@@ -60,7 +60,6 @@ export function buildStyle(projection: 'globe' | 'mercator'): StyleSpecification
       },
       ocean: { type: 'geojson', data: dataUrl('basemap/ocean.json'), attribution: 'Natural Earth' },
       graticule: { type: 'geojson', data: EMPTY },
-      night: { type: 'geojson', data: EMPTY },
       airports: { type: 'geojson', data: EMPTY },
     },
     layers: [
@@ -166,27 +165,6 @@ export function buildStyle(projection: 'globe' | 'mercator'): StyleSpecification
         minzoom: 9,
         filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'class'], 'runway']],
         paint: { 'line-color': BASEMAP.runway, 'line-width': zoom(9, 1, 12, 5, 15, 28) },
-      },
-      {
-        id: 'night-1',
-        type: 'fill',
-        source: 'night',
-        filter: ['==', ['get', 'band'], 0],
-        paint: { 'fill-color': '#000611', 'fill-opacity': 0.16, 'fill-antialias': false },
-      },
-      {
-        id: 'night-2',
-        type: 'fill',
-        source: 'night',
-        filter: ['==', ['get', 'band'], 1],
-        paint: { 'fill-color': '#000611', 'fill-opacity': 0.12, 'fill-antialias': false },
-      },
-      {
-        id: 'night-3',
-        type: 'fill',
-        source: 'night',
-        filter: ['==', ['get', 'band'], 2],
-        paint: { 'fill-color': '#000611', 'fill-opacity': 0.12, 'fill-antialias': false },
       },
       {
         id: 'country-labels',

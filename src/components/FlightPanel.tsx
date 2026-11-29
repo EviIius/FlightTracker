@@ -12,6 +12,7 @@ import {
   formatVrate,
 } from '../domain/format.ts';
 import { altitudeColorCss } from '../domain/altitudeColor.ts';
+import { describeSun, sunElevation, sunPosition } from '../domain/sun.ts';
 import type { ReferenceData } from '../data/reference.ts';
 import { describeSelected, type SelectedDetails } from '../data/selection.ts';
 import { simTimeAt, useApp } from '../data/store.ts';
@@ -115,6 +116,8 @@ export function FlightPanel({ reference }: { reference: ReferenceData | null }) 
   const selectedId = useApp((s) => s.selectedId);
   const follow = useApp((s) => s.follow);
   const selectedRoute = useApp((s) => s.selectedRoute);
+  const mode = useApp((s) => s.mode);
+  const clock = useApp((s) => s.clock);
   const now = useNow(500);
   const [copiedFor, setCopiedFor] = useState<string | null>(null);
   const copied = copiedFor !== null && copiedFor === selectedId;
@@ -242,6 +245,10 @@ export function FlightPanel({ reference }: { reference: ReferenceData | null }) 
               <dd>
                 {d.lat.toFixed(3)}, {d.lon.toFixed(3)}
               </dd>
+            </div>
+            <div>
+              <dt>Sunlight</dt>
+              <dd>{describeSun(sunElevation(d.lat, d.lon, sunPosition((mode === 'simulation' ? simTimeAt(clock, now) : now / 1000) * 1000)))}</dd>
             </div>
             <div>
               <dt>Source</dt>

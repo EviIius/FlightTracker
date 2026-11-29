@@ -104,7 +104,12 @@ export function ViewPanel({ reference }: { reference: ReferenceData | null }) {
         <Toggle label="Selected flight’s track" checked={layers.trails} onChange={() => toggleLayer('trails')} />
         <Toggle label="Callsign labels" hint="Appear when zoomed in." checked={layers.labels} onChange={() => toggleLayer('labels')} />
         <Toggle label="Airports" checked={layers.airports} onChange={() => toggleLayer('airports')} />
-        <Toggle label="Night shading" checked={layers.night} onChange={() => toggleLayer('night')} />
+        <Toggle
+          label="Day and night"
+          hint="Follows the clock, so it moves faster at 60× and 600×. The glowing dot is where the sun is overhead."
+          checked={layers.night}
+          onChange={() => toggleLayer('night')}
+        />
       </fieldset>
 
       <button

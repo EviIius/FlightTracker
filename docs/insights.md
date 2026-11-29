@@ -1,6 +1,6 @@
 # Insights: methods
 
-The [Insights page](https://eviius.github.io/FlightTracker/insights.html) analyses the route data behind FlightTracker as a network. This document describes how each figure is computed, what it can and can't tell you, and how to rebuild it. Every sentence on the page that quotes a number computes that number from the data when the page loads, so the text can't drift from the figures.
+The [Insights page](https://eviiius.github.io/FlightTracker/insights.html) analyses the route data behind FlightTracker as a network. This document describes how each figure is computed, what it can and can't tell you, and how to rebuild it. Every sentence on the page that quotes a number computes that number from the data when the page loads, so the text can't drift from the figures.
 
 ## Pipeline
 

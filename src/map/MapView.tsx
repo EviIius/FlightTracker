@@ -5,8 +5,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef } from 'react';
 import { live } from '../data/feed.ts';
 import { loadReference } from '../data/reference.ts';
-import { useApp } from '../data/store.ts';
-import { graticule, nightBands } from './overlays.ts';
+import { trafficNow, useApp } from '../data/store.ts';
+import { DAYLIGHT_LAYERS, DaylightLayer } from './daylight.ts';
+import { graticule } from './overlays.ts';
 import { TrafficRenderer } from './renderer.ts';
 import { BASEMAP, buildStyle } from './style.ts';
 import { mapControl } from './mapControl.ts';
@@ -84,12 +85,22 @@ export function MapView() {
       live.setView({ lat: center.lat, lon: center.lng, zoom, radiusNm: halfDiagonalKm / 1.852 });
     };
 
-    let nightTimer = 0;
+    // Day and night follow the clock the traffic runs on, so at 600× the terminator sweeps
+    // around the globe; check often when the clock runs fast, rarely in real time.
+    const daylight = new DaylightLayer(map);
+    let daylightTimer = 0;
+    const scheduleDaylight = () => {
+      window.clearInterval(daylightTimer);
+      daylight.update(trafficNow(), true);
+      const fast = useApp.getState().clock.speed > 1 && useApp.getState().mode === 'simulation';
+      daylightTimer = window.setInterval(() => daylight.update(trafficNow()), fast ? 250 : 10_000);
+    };
+
     map.on('load', () => {
       (map.getSource('graticule') as GeoJSONSource | undefined)?.setData(graticule());
-      const updateNight = () => (map.getSource('night') as GeoJSONSource | undefined)?.setData(nightBands(new Date()));
-      updateNight();
-      nightTimer = window.setInterval(updateNight, 60_000);
+      daylight.attach('country-labels');
+      applyLayerVisibility();
+      scheduleDaylight();
       if (spinning) spinRaf = requestAnimationFrame(spin);
       reportView();
       void loadReference().then((ref) => {
@@ -111,7 +122,7 @@ export function MapView() {
       const { layers } = useApp.getState();
       const set = (ids: string[], visible: boolean) =>
         ids.forEach((id) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none'));
-      set(['night-1', 'night-2', 'night-3'], layers.night);
+      set(DAYLIGHT_LAYERS, layers.night);
       set(['airport-dots', 'airport-codes'], layers.airports);
     };
     map.on('style.load', applyLayerVisibility);
@@ -128,7 +139,11 @@ export function MapView() {
         map.setProjection({ type: state.projection });
         stopSpin();
       }
-      if (state.layers !== prev.layers) applyLayerVisibility();
+      if (state.layers !== prev.layers) {
+        applyLayerVisibility();
+        if (state.layers.night && !prev.layers.night) daylight.update(trafficNow(), true);
+      }
+      if (state.clock !== prev.clock || state.mode !== prev.mode) scheduleDaylight();
       if (state.selectedId && state.selectedId !== prev.selectedId) stopSpin();
       if (state.selectedRoute !== prev.selectedRoute && map.getLayer('airport-codes')) {
         // The selected route draws its own endpoint labels; don't repeat them underneath.
@@ -145,7 +160,8 @@ export function MapView() {
       window.removeEventListener('resize', applyPadding);
       unsubscribe();
       stopSpin();
-      window.clearInterval(nightTimer);
+      window.clearInterval(daylightTimer);
+      daylight.destroy();
       mapControl.detach();
       renderer.destroy();
       map.remove();

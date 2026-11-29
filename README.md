@@ -1,19 +1,20 @@
 # FlightTracker
 
-![About 12,000 aircraft over the Atlantic on the FlightTracker globe, coloured by altitude](docs/screenshots/globe.png)
+![About 11,000 aircraft on the FlightTracker globe, coloured by altitude, with daylight on the Pacific side and night falling over the Atlantic](docs/screenshots/globe.png)
 
 A flight tracker for the whole planet, on a 3D globe or a flat map. It shows live ADS-B traffic from the [OpenSky Network](https://opensky-network.org) and [adsb.lol](https://adsb.lol). When live data isn't available it says so and switches to a deterministic simulation of a full day of scheduled flights (about 115,000 of them), built from real routes.
 
-**Live demo: [eviius.github.io/FlightTracker](https://eviius.github.io/FlightTracker/)** (the simulation; live data needs the server), and the **[Insights page](https://eviius.github.io/FlightTracker/insights.html)**, an analysis of the route network behind it.
+**Live demo: [eviiius.github.io/FlightTracker](https://eviiius.github.io/FlightTracker/)** (the simulation; live data needs the server), and the **[Insights page](https://eviiius.github.io/FlightTracker/insights.html)**, an analysis of the route network behind it.
 
 ## What you can do
 
 - **Find anything.** Search by flight number (`BA117` or `BAW117`), callsign, registration, ICAO address, aircraft type, airport or airline. Press `/`, or `Ctrl K` (`⌘K` on a Mac).
 - **Open a flight.** See its route and progress, altitude, speed and vertical rate, an altitude profile (the whole planned trip in the simulation, what was actually received in live mode), the aircraft type and registration, and the track it has flown.
 - **Follow it** (`F`) while the map keeps it centred, or filter the sky by airline, altitude band, aircraft class, ground traffic or emergencies.
-- **Switch projections** (`G`) between the globe and a flat map; airports, runways and callsign labels appear as you zoom in, and night shading follows the sun.
+- **Switch projections** (`G`) between the globe and a flat map; airports, runways and callsign labels appear as you zoom in.
+- **See day and night.** The sunlit side of the earth is lit and the night side darkens through twilight, with a warm band where the sun is rising or setting and a marker where it's overhead. The flight panel says whether it's day, twilight or night at the aircraft, and how high the sun is.
 - **Share what you're looking at.** The URL carries the selected flight, the projection and the camera, e.g. `?flight=UAL1&map=flat`.
-- **Speed up time** in the simulation (60× or 600×) to watch a day of traffic roll across the planet.
+- **Speed up time** in the simulation (60× or 600×) to watch a day of traffic roll across the planet, with night sweeping around the globe behind it.
 
 It works with a keyboard alone, on phones (panels become bottom sheets) and with reduced motion turned on.
 
@@ -24,7 +25,7 @@ It works with a keyboard alone, on phones (panels become bottom sheets) and with
 
 ## Insights: the route network, analysed
 
-[![The 2,500 busiest connections between airports, drawn as great circles on an equal-area map](docs/screenshots/insights.png)](https://eviius.github.io/FlightTracker/insights.html)
+[![The 2,500 busiest connections between airports, drawn as great circles on an equal-area map](docs/screenshots/insights.png)](https://eviiius.github.io/FlightTracker/insights.html)
 
 A second page treats the 630,481 callsign routes behind the tracker as a graph of 3,819 airports and 47,635 connections, and asks what shape that network has. Every number in its text is computed from the data:
 
@@ -36,6 +37,12 @@ A second page treats the 630,481 callsign routes behind the tracker as a graph o
 - **A day of flying**, from the simulation and labelled as such: traffic peaks at 16:00 UTC, and each region's busiest hour follows the sun west.
 
 `npm run insights` computes all of it offline in about ten seconds from the published reference data, deterministically, with the repository's own unit-tested graph code ([`scripts/lib/graph.ts`](scripts/lib/graph.ts)), and writes one 350 KB file that the page reads. Methods and caveats: [docs/insights.md](docs/insights.md).
+
+## Possible next steps
+
+- **Live data on the public site.** The hosted demo runs the simulation only, because GitHub Pages serves static files. The server already speaks to OpenSky and adsb.lol; hosting it on a small always-on machine (see [docs/DEPLOY.md](docs/DEPLOY.md)) and setting `LIVE_API_URL` would switch the demo to real traffic.
+- **City lights on the night side**, drawn from airport and population data.
+- **Replay a past day** of live traffic from recorded snapshots.
 
 ## Why it was rebuilt
 

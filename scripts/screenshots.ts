@@ -12,6 +12,7 @@
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
+import { sunPosition } from '../src/domain/sun.ts';
 
 const args = new Map<string, string>();
 for (let i = 2; i < process.argv.length; i += 2) args.set(process.argv[i].replace(/^--/, ''), process.argv[i + 1]);
@@ -69,9 +70,10 @@ async function selectFlight(page: Page, callsign: string) {
 
 const shots: string[] = [];
 
-// The globe over the North Atlantic.
+// The globe, turned so the evening terminator crosses it: day on the left, night on the right.
 {
-  const page = await open('/?mode=sim&debug&at=38,-38,1.75');
+  const lon = ((sunPosition(Date.now()).lon + 75 + 540) % 360) - 180;
+  const page = await open(`/?mode=sim&debug&at=30,${lon.toFixed(1)},1.75`);
   await page.screenshot({ path: `${outDir}/globe.png` });
   shots.push('globe.png');
   await page.close();
