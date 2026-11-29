@@ -13,10 +13,10 @@ const MAX_LAT = 85.051129;
 const LUT_SIZE = 4096;
 /** Sunlit side: a pale blue lift, strongest where the sun is high. */
 const LIFT_RGB = [169, 200, 240] as const;
-const LIFT_MAX = 0.16;
+const LIFT_MAX = 0.2;
 /** Night side: deep blue rather than black, so coastlines still read. */
 const DARK_RGB = [2, 8, 24] as const;
-const DARK_MAX = 0.46;
+const DARK_MAX = 0.5;
 /** A warm band where the sun is on the horizon: sunrise on one edge, sunset on the other. */
 const GLOW_RGB = [255, 168, 84] as const;
 const GLOW_MAX = 0.1;
