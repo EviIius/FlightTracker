@@ -101,5 +101,18 @@ const shots: string[] = [];
   await page.close();
 }
 
+// The Insights page's route map.
+{
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await page.goto(`${base}/insights.html`);
+  const map = page.locator('.hero-map .map-wrap');
+  await map.waitFor();
+  await page.waitForTimeout(1_000);
+  await map.screenshot({ path: `${outDir}/insights.png` });
+  shots.push('insights.png');
+  await page.close();
+}
+
 await browser.close();
 console.log(`Saved to ${outDir}: ${shots.join(', ')}`);

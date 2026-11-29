@@ -1,0 +1,817 @@
+/*
+ * Insights page. Same tokens as the live map; laid out like an aviation briefing: one
+ * left-aligned reading axis, findings as headlines, and the route map as the one bold
+ * element. Basemap colours match the globe (src/map/style.ts).
+ */
+@import '../styles/tokens.css';
+
+:root {
+  --water: #081627;
+  --land: #0f1e33;
+  --coast: #1a3352;
+  --data: #14a9dc;
+  --page: 1120px;
+  --measure: 42rem;
+  --pad: clamp(20px, 4vw, 40px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--space);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  /* The hero map is as wide as the viewport, which includes any scrollbar. */
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-decoration-color: rgb(79 214 245 / 0.4);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Top bar ─────────────────────────────────────────────────────────────────── */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 max(var(--pad), calc((100% - var(--page)) / 2));
+  background: rgb(4 10 20 / 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--edge);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--t-md);
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 26px;
+  height: 26px;
+  color: var(--text-2);
+}
+
+.bar nav {
+  display: flex;
+  gap: 4px;
+}
+
+.bar nav a {
+  padding: 6px 12px;
+  border-radius: var(--r-ctl);
+  color: var(--text-2);
+  font-size: var(--t-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bar nav a:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.bar nav a[aria-current='page'] {
+  color: var(--cyan);
+  background: var(--cyan-soft);
+}
+
+/* Report ──────────────────────────────────────────────────────────────────── */
+
+.state {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 25vh var(--pad);
+  color: var(--text-2);
+}
+
+.report {
+  max-width: calc(var(--page) + 2 * var(--pad));
+  margin: 0 auto;
+  padding: 0 var(--pad) 96px;
+}
+
+.report p {
+  max-width: var(--measure);
+  margin: 0 0 1em;
+  color: var(--text-2);
+}
+
+.report strong {
+  color: var(--text);
+}
+
+.hero {
+  padding-top: clamp(48px, 9vw, 104px);
+}
+
+h1 {
+  max-width: 14em;
+  margin: 0 0 24px;
+  font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.dek {
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.report .dek {
+  color: var(--text-2);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 32px;
+  max-width: 54rem;
+  margin: 40px 0 0;
+}
+
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge-strong);
+}
+
+.figures dd {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.figures dt {
+  color: var(--text-2);
+  font-size: var(--t-md);
+  line-height: 1.4;
+}
+
+/* The route map breaks out of the reading column, up to the viewport's edges. */
+.hero-map {
+  width: min(100vw, 1480px);
+  margin: 48px 0 0 50%;
+  transform: translateX(-50%);
+}
+
+.hero-map figcaption {
+  max-width: calc(var(--page) + 2 * var(--pad));
+  margin: 12px auto 0;
+  padding: 0 var(--pad);
+}
+
+section {
+  margin-top: clamp(64px, 9vw, 112px);
+  padding-top: 28px;
+  border-top: 1px solid var(--edge);
+}
+
+h2 {
+  max-width: 30em;
+  margin: 0 0 20px;
+  font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h3 {
+  margin: 44px 0 12px;
+  font-size: var(--t-lg);
+}
+
+figure {
+  margin: 32px 0 0;
+}
+
+figcaption {
+  margin-top: 10px;
+  color: var(--text-3);
+  font-size: var(--t-md);
+  line-height: 1.5;
+}
+
+.report .note {
+  margin-top: 20px;
+  color: var(--text-3);
+  font-size: var(--t-md);
+  line-height: 1.6;
+}
+
+.caveat {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.report .caveat {
+  color: var(--text-2);
+  font-size: var(--t-md);
+}
+
+.badge {
+  flex: none;
+  padding: 1px 8px;
+  border: 1px solid rgb(255 181 71 / 0.4);
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* Maps ────────────────────────────────────────────────────────────────────── */
+
+.map-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.map-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-land {
+  fill: var(--land);
+}
+
+.map-ocean {
+  fill: var(--water);
+  fill-rule: evenodd;
+}
+
+.map-edge {
+  fill: none;
+  stroke: var(--coast);
+  stroke-width: 1;
+}
+
+.map-airports {
+  fill: none;
+  stroke: #3c4c63;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.map-arcs {
+  mix-blend-mode: screen;
+}
+
+.map-context {
+  fill: none;
+  stroke: #2a3a50;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.map-members {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.map-label {
+  position: absolute;
+  transform: translate(5px, -50%);
+  color: var(--text);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow:
+    0 0 3px var(--space),
+    0 0 6px var(--space);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-map .map-arcs {
+    animation: arcs-in 1.6s ease-out both;
+  }
+}
+
+@keyframes arcs-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 28px 24px;
+  margin-top: 32px;
+}
+
+.multiple {
+  margin: 0;
+}
+
+.multiple figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.multiple figcaption strong {
+  color: var(--text);
+  font-size: var(--t-md);
+}
+
+/* The method note sits in the empty cells beside the last map when there are columns to spare. */
+.report .multiples-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (min-width: 760px) {
+  .report .multiples-note {
+    grid-column: 2 / -1;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Charts ──────────────────────────────────────────────────────────────────── */
+
+.chart {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+  font-family: var(--font);
+}
+
+.axes text {
+  fill: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axes .axis-title {
+  fill: var(--text-2);
+}
+
+.labels text,
+.end-label text,
+.mark text {
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--space);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.labels text {
+  fill: var(--text);
+}
+
+.end-label text {
+  fill: var(--text);
+  font-size: 13px;
+}
+
+.mark text {
+  fill: var(--text-2);
+}
+
+.cap-value {
+  fill: var(--text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ridge-name {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ridge-peak {
+  fill: var(--text-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--t-sm);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-key {
+  display: inline-block;
+  flex: none;
+}
+
+.legend-key.line {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.legend-key.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 236px;
+  padding: 9px 11px;
+  border: 1px solid var(--edge-strong);
+  border-radius: var(--r-ctl);
+  background: var(--panel-strong);
+  box-shadow: var(--shadow);
+  color: var(--text-2);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip-title {
+  margin-bottom: 3px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tip-row {
+  font-variant-numeric: tabular-nums;
+}
+
+.tip-row strong {
+  color: var(--text);
+}
+
+.tip-key {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 7px;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+
+/* Table views ─────────────────────────────────────────────────────────────── */
+
+.data-table {
+  margin-top: 16px;
+  font-size: var(--t-sm);
+}
+
+.data-table summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--text-2);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.data-table summary::-webkit-details-marker {
+  display: none;
+}
+
+.data-table summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.15s;
+}
+
+.data-table[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.data-table summary:hover {
+  color: var(--text);
+}
+
+.table-scroll {
+  max-height: 420px;
+  margin-top: 8px;
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-ctl);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  padding: 10px 12px;
+  color: var(--text-2);
+  text-align: left;
+  font-weight: 700;
+}
+
+th,
+td {
+  padding: 6px 12px;
+  border-top: 1px solid var(--edge);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--panel-strong);
+  color: var(--text-3);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+td {
+  color: var(--text-2);
+}
+
+.num {
+  text-align: right;
+}
+
+/* Lists ───────────────────────────────────────────────────────────────────── */
+
+/* The hardest trip, as a route strip: stops on a line, left to right. */
+.trip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 22px 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.trip li::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--data);
+  border-radius: 50%;
+  background: var(--space);
+  z-index: 1;
+}
+
+.trip li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--edge-strong);
+}
+
+.trip li:first-child::before,
+.trip li:last-child::before {
+  background: var(--data);
+}
+
+.trip strong {
+  font-size: var(--t-md);
+  letter-spacing: 0.03em;
+}
+
+.trip span {
+  color: var(--text-3);
+  font-size: var(--t-sm);
+  line-height: 1.35;
+}
+
+.longest {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 54rem;
+}
+
+.longest li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 6.5rem minmax(0, 13rem);
+  gap: 4px 16px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+
+.longest .route {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.longest .cities {
+  color: var(--text-2);
+}
+
+.longest .km {
+  text-align: right;
+  font-weight: 700;
+}
+
+.longest .callsigns {
+  color: var(--text-3);
+  font-size: var(--t-sm);
+}
+
+/* A four-step sequence, so it's numbered. */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.pipeline li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 2px solid var(--data);
+  counter-increment: step;
+  color: var(--text-2);
+  font-size: var(--t-md);
+  line-height: 1.55;
+}
+
+.pipeline strong::before {
+  content: counter(step) '  ';
+  color: var(--text-3);
+}
+
+.limits {
+  max-width: var(--measure);
+  margin: 0 0 24px;
+  padding-left: 1.2em;
+  color: var(--text-2);
+}
+
+.limits li + li {
+  margin-top: 8px;
+}
+
+.credits {
+  margin-top: 96px;
+  padding-top: 20px;
+  border-top: 1px solid var(--edge);
+}
+
+.report .credits p {
+  max-width: none;
+  color: var(--text-3);
+  font-size: var(--t-md);
+}
+
+/* Narrow screens ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .figures,
+  .pipeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .map-label {
+    display: none;
+  }
+  .trip {
+    grid-auto-flow: row;
+  }
+  .trip li {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    padding: 0 0 14px 24px;
+  }
+  .trip li::before {
+    top: 6px;
+  }
+  .trip li:not(:last-child)::after {
+    top: 11px;
+    left: 4px;
+    right: auto;
+    bottom: -6px;
+    width: 1px;
+    height: auto;
+  }
+  .longest li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .longest .cities,
+  .longest .callsigns {
+    grid-column: 1 / -1;
+  }
+  .longest .cities {
+    order: 3;
+  }
+  .longest .callsigns {
+    order: 4;
+  }
+}
+
+@media (max-width: 480px) {
+  .pipeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .figures {
+    gap: 20px;
+  }
+  .figures dd {
+    font-size: 1.5rem;
+  }
+  .bar nav a {
+    padding: 6px 9px;
+  }
+}

@@ -1,5 +1,12 @@
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+
+/** The two pages: the live map and the Insights report. */
+const pages = {
+  main: fileURLToPath(new URL('./index.html', import.meta.url)),
+  insights: fileURLToPath(new URL('./insights.html', import.meta.url)),
+};
 
 /**
  * Link previews (LinkedIn, Slack, iMessage) need absolute URLs, so the preview image is only
@@ -8,10 +15,10 @@ import { defineConfig, type Plugin } from 'vite';
 function socialPreview(siteUrl = process.env.SITE_URL?.trim().replace(/\/$/, '')): Plugin {
   return {
     name: 'social-preview',
-    transformIndexHtml: () =>
+    transformIndexHtml: (_html, ctx) =>
       siteUrl
         ? [
-            { tag: 'meta', attrs: { property: 'og:url', content: `${siteUrl}/` }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:url', content: `${siteUrl}${ctx.path === '/index.html' ? '/' : ctx.path}` }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:image', content: `${siteUrl}/social.png` }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:image:height', content: '630' }, injectTo: 'head' },
@@ -40,6 +47,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     sourcemap: true,
     chunkSizeWarningLimit: 1300,
     rolldownOptions: {
+      ...(isSsrBuild ? {} : { input: pages }),
       output: {
         // Big, rarely-changing libraries get their own long-cached chunks.
         codeSplitting: {

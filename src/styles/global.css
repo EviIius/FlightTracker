@@ -1,42 +1,4 @@
-/*
- * FlightTracker design tokens. The palette borrows from cockpit navigation displays:
- * magenta is reserved for routes, cyan for whatever you selected or can act on, amber
- * for caution (delayed or simulated data), red for emergencies.
- */
-:root {
-  --space: #040a14;
-  --panel: rgb(8 19 35 / 0.86);
-  /* Text-heavy panels sit over moving aircraft; keep them nearly opaque for legibility. */
-  --panel-dense: rgb(8 19 35 / 0.95);
-  --panel-strong: rgb(9 20 37 / 0.96);
-  --edge: rgb(126 164 214 / 0.16);
-  --edge-strong: rgb(126 164 214 / 0.3);
-  --fill-soft: rgb(126 164 214 / 0.07);
-  --fill-hover: rgb(126 164 214 / 0.13);
-  --text: #e3ebf6;
-  --text-2: #a5b6cd;
-  --text-3: #71869f;
-  --cyan: #4fd6f5;
-  --cyan-soft: rgb(79 214 245 / 0.14);
-  --magenta: #f45fd8;
-  --amber: #ffb547;
-  --amber-soft: rgb(255 181 71 / 0.12);
-  --green: #4ce38e;
-  --red: #ff5c5c;
-  --r-panel: 14px;
-  --r-ctl: 9px;
-  --shadow: 0 20px 48px -14px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.25);
-  --font: 'B612', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --t-xs: 11px;
-  --t-sm: 12.5px;
-  --t-md: 14px;
-  --t-lg: 17px;
-  --t-xl: 22px;
-  --t-xxl: 30px;
-  --gap: 12px;
-  --top: 68px;
-  color-scheme: dark;
-}
+@import './tokens.css';
 
 *,
 *::before,
@@ -503,6 +465,10 @@ p {
   color: var(--text-2);
   font-size: var(--t-sm);
   font-weight: 700;
+}
+
+a.tool {
+  text-decoration: none;
 }
 
 .tool:hover {

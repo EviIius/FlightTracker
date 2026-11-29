@@ -4,14 +4,14 @@
 # server somewhere (see docs/DEPLOY.md), allow this site's origin there (ALLOWED_ORIGINS),
 # and set a repository variable LIVE_API_URL to the server's URL.
 #
-# One-time setup: Settings → Pages → Source: GitHub Actions. Then run this workflow from
-# the Actions tab, or uncomment `push` below to publish on every push to main.
+# One-time setup: Settings → Pages → Source: GitHub Actions. After that, every push to main
+# publishes the site; it can also be run by hand from the Actions tab.
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-  # push:
-  #   branches: [main]
 
 permissions:
   contents: read

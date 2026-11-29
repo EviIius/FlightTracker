@@ -103,6 +103,8 @@ interface Airport {
   elevFt: number;
   size: 0 | 1 | 2 | 3; // 3 large, 2 medium, 1 small, 0 unknown
   scheduled: boolean;
+  /** OurAirports continent code: AF, AN, AS, EU, NA, OC, SA ('' when unknown). */
+  continent: string;
 }
 
 const SIZE_BY_TYPE: Record<string, Airport['size']> = {
@@ -122,6 +124,16 @@ function buildAirports(): Map<string, Airport> {
       if (key && !oaByCode.has(key)) oaByCode.set(key, row);
     }
   }
+  // Continent of each country by majority of its airports, for airports OurAirports can't match.
+  const continentVotes = new Map<string, Map<string, number>>();
+  for (const row of oa) {
+    if (!row.iso_country || !row.continent) continue;
+    const votes = continentVotes.get(row.iso_country) ?? new Map<string, number>();
+    votes.set(row.continent, (votes.get(row.continent) ?? 0) + 1);
+    continentVotes.set(row.iso_country, votes);
+  }
+  const continentOf = (country: string) =>
+    [...(continentVotes.get(country) ?? new Map<string, number>())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? '';
 
   const airports = new Map<string, Airport>();
   let dropped = 0;
@@ -145,6 +157,7 @@ function buildAirports(): Map<string, Airport> {
       elevFt: Math.round(Number(row.AltitudeFeet) || Number(match?.elevation_ft) || 0),
       size: match ? (SIZE_BY_TYPE[match.type] ?? 0) : 0,
       scheduled: match?.scheduled_service === 'yes',
+      continent: match?.continent || continentOf(row.CountryISO2 || match?.iso_country || ''),
     });
   }
 
@@ -167,6 +180,7 @@ function buildAirports(): Map<string, Airport> {
       elevFt: Math.round(Number(row.elevation_ft) || 0),
       size,
       scheduled: true,
+      continent: row.continent,
     });
     added++;
   }
@@ -438,8 +452,8 @@ async function main() {
 
   const sizes = {
     airportsBytes: writeJson('airports.json', {
-      fields: ['code', 'icao', 'iata', 'name', 'city', 'country', 'lat', 'lon', 'elevFt', 'size'],
-      rows: published.map((a) => [a.code, a.icao, a.iata, a.name, a.city, a.country, a.lat, a.lon, a.elevFt, a.size]),
+      fields: ['code', 'icao', 'iata', 'name', 'city', 'country', 'lat', 'lon', 'elevFt', 'size', 'continent'],
+      rows: published.map((a) => [a.code, a.icao, a.iata, a.name, a.city, a.country, a.lat, a.lon, a.elevFt, a.size, a.continent]),
     }),
     airlinesBytes: writeJson('airlines.json', airlines),
     aircraftTypesBytes: writeJson('aircraft-types.json', types),

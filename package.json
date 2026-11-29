@@ -27,7 +27,8 @@
     "dev:mock": "concurrently -k -n mock,api,web -c yellow,cyan,magenta \"npm:mock:upstream\" \"npm:dev:api:mock\" \"npm:dev:web\"",
     "dev:api:mock": "cross-env OPENSKY_BASE_URL=http://localhost:8790/opensky ADSBX_BASE_URL=http://localhost:8790/adsbx OPENSKY_MIN_INTERVAL_S=20 STATIC_DIR= tsx watch server/node.ts",
     "build:server": "vite build --ssr server/node.ts --outDir dist-server --emptyOutDir",
-    "screenshots": "tsx scripts/screenshots.ts"
+    "screenshots": "tsx scripts/screenshots.ts",
+    "insights": "tsx scripts/build-insights.ts"
   },
   "dependencies": {
     "@deck.gl/core": "9.4.2",

@@ -26,7 +26,7 @@ Built by `npm run data`, which downloads pinned sources into `.cache/sources` (n
 | Source | Version | License | Provides |
 | --- | --- | --- | --- |
 | [Virtual Radar Server standing data](https://github.com/vradarserver/standing-data) | Commit `1e469bf5` | CC0 1.0 | 630k callsign → route records, airlines, airport codes and positions, aircraft model types, operator fleets |
-| [OurAirports](https://ourairports.com/data/) | `airports.csv`, SHA-256 recorded per build | Public domain | Airport size (large, medium, small) and whether it has scheduled service |
+| [OurAirports](https://ourairports.com/data/) | `airports.csv`, SHA-256 recorded per build | Public domain | Airport size (large, medium, small), continent, and whether it has scheduled service |
 | [Natural Earth](https://www.naturalearthdata.com) 1:110m ocean | v5.1.2 | Public domain | The offline ocean layer that keeps the globe readable without tiles |
 
 ### What the pipeline checks
@@ -49,6 +49,7 @@ Vector tiles and fonts come from [OpenFreeMap](https://openfreemap.org), which s
 ```bash
 npm run data                         # download the pinned sources and rebuild public/data
 npm run data -- --sources ../path    # reuse sources you already have
+npm run insights                     # then rebuild the analysis behind the Insights page
 ```
 
 The pipeline needs `git` and network access. Apart from the timestamp in `meta.json`, its output is deterministic for the same inputs, so a rebuild that changes other files means a source changed; `meta.json` shows which.

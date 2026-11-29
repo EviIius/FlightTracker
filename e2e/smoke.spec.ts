@@ -73,3 +73,30 @@ test('keyboard: G toggles the projection, Esc clears the selection', async ({ pa
   await expect(panel).toBeHidden();
   await expect(page).not.toHaveURL(/flight=/);
 });
+
+test('insights: the analysis renders, every chart answers hover, and it links back to the map', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(`${LIVE}/insights.html`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('flight routes, one network');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(8);
+  await expect(page.locator('section svg[role="img"]')).toHaveCount(7);
+  await expect(page.locator('.multiple')).toHaveCount(7);
+
+  // The most central airport's tooltip.
+  const dot = page.locator('#hubs svg circle[r="4.5"]').first();
+  await dot.scrollIntoViewIfNeeded();
+  const box = (await dot.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('#hubs .tip')).toContainText('of shortest connections');
+
+  // Table views open.
+  await page.locator('#resilience summary').click();
+  await expect(page.locator('#resilience table tbody tr')).toHaveCount(9);
+
+  expect(errors).toEqual([]);
+
+  await page.getByRole('link', { name: 'Live map' }).click();
+  await expect(page.getByRole('link', { name: /Insights/ })).toBeVisible();
+});

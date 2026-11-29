@@ -1,4 +1,4 @@
-import { Info, Layers, Workflow } from 'lucide-react';
+import { ChartNetwork, Info, Layers, Workflow } from 'lucide-react';
 import { formatAge, formatCount, formatUtc } from '../domain/format.ts';
 import type { ReferenceData } from '../data/reference.ts';
 import { simTimeAt, useApp } from '../data/store.ts';
@@ -88,7 +88,7 @@ export function TopBar({ reference }: { reference: ReferenceData | null }) {
       </div>
       <StatusPill />
       <Search reference={reference} />
-      <nav className="tools" aria-label="Panels">
+      <nav className="tools" aria-label="Tools">
         <button
           type="button"
           className={`tool ${panel === 'filters' ? 'is-on' : ''}`}
@@ -120,6 +120,10 @@ export function TopBar({ reference }: { reference: ReferenceData | null }) {
           <Info size={17} aria-hidden />
           <span className="tool-label">About</span>
         </button>
+        <a className="tool" href={`${import.meta.env.BASE_URL}insights.html`} title="Insights: the route network analysed">
+          <ChartNetwork size={17} aria-hidden />
+          <span className="tool-label">Insights</span>
+        </a>
       </nav>
     </header>
   );

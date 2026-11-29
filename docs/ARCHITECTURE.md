@@ -1,6 +1,6 @@
 # Architecture
 
-FlightTracker has three parts: a browser app, a small API server, and a data pipeline that produces the reference data both of them use. The browser app also runs on its own (simulation only) when no server is available.
+FlightTracker has three parts: a browser app, a small API server, and a data pipeline that produces the reference data both of them use. The browser app also runs on its own (simulation only) when no server is available. An analysis step on top of the published data feeds a second page, [Insights](insights.md).
 
 ```mermaid
 flowchart TB
@@ -9,6 +9,8 @@ flowchart TB
     oa[("OurAirports")] --> etl
     ne[("Natural Earth")] --> etl
     etl --> pub[("public/data<br/>+ meta.json lineage")]
+    pub --> analysis["scripts/build-insights.ts<br/>npm run insights"]
+    analysis --> mart[("insights.json")]
   end
   subgraph server["API server (server/)"]
     handler["Request handler"] --> caches["SWR caches"]
@@ -25,6 +27,7 @@ flowchart TB
   feed -- "/api/*" --> handler
   pub --> worker
   pub --> ui
+  mart --> report["Insights page<br/>src/insights"]
 ```
 
 ## Live data
@@ -141,14 +144,19 @@ flowchart LR
 
 | Output | Size | Used for |
 | --- | --- | --- |
-| `airports.json` | 376 KB | 4,274 airports, busiest first so hubs get short indices |
+| `airports.json` | 389 KB | 4,274 airports with size and continent, busiest first so hubs get short indices |
 | `airlines.json` | 186 KB | Names and callsign prefixes |
 | `aircraft-types.json` | 138 KB | Type names and performance classes |
 | `routes/` | 9.1 MB in ~1,800 shards | Callsign → route lookup for live flights; each lookup downloads one shard of at most ~100 KB |
 | `sim/flights.json`, `sim/fleets.json` | 1.2 MB | The simulated day |
-| `basemap/ocean.json` | 78 KB | Offline fallback basemap |
+| `basemap/ocean.json` | 78 KB | Offline fallback basemap, and the Insights maps |
+| `insights.json` | 347 KB | The Insights page: network metrics, blocs, airline and simulated-day aggregates ([methods](insights.md)) |
 
 The route check rejects legs an aircraft type couldn't plausibly fly (beyond its range with a 20% margin) and, for live flights, routes whose great circle is far from the aircraft's current position. Sizes are uncompressed; the server sends them with Brotli.
+
+## Insights page
+
+A second entry point (`insights.html`, built by Vite alongside `index.html`) that loads neither MapLibre nor deck.gl. `scripts/build-insights.ts` reads the published reference data, builds the route graph with the typed-array graph code in `scripts/lib/graph.ts` (CSR adjacency, Brandes betweenness, BFS path lengths, union-find robustness, Louvain), aggregates the simulated day with the same leg table the simulation worker uses, and writes `insights.json`. The page draws it with a small SVG chart kit (`src/insights/charts.tsx`) and Equal Earth maps (`src/insights/projection.ts`), and computes every figure its text quotes from that file when it loads. Methods and limits are in [insights.md](insights.md).
 
 ## What happens when things fail
 

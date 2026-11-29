@@ -4,7 +4,7 @@
 
 A flight tracker for the whole planet, on a 3D globe or a flat map. It shows live ADS-B traffic from the [OpenSky Network](https://opensky-network.org) and [adsb.lol](https://adsb.lol). When live data isn't available it says so and switches to a deterministic simulation of a full day of scheduled flights (about 115,000 of them), built from real routes.
 
-<!-- Live demo: add the URL here once it's deployed (see docs/DEPLOY.md). -->
+**Live demo: [eviius.github.io/FlightTracker](https://eviius.github.io/FlightTracker/)** (the simulation; live data needs the server), and the **[Insights page](https://eviius.github.io/FlightTracker/insights.html)**, an analysis of the route network behind it.
 
 ## What you can do
 
@@ -21,6 +21,21 @@ It works with a keyboard alone, on phones (panels become bottom sheets) and with
   <img src="docs/screenshots/flight.png" height="400" alt="A selected flight on the flat map: its flown track, the rest of the route to Brisbane, and the flight panel">
   <img src="docs/screenshots/mobile.png" height="400" alt="The same flight on a phone, with the flight details in a bottom sheet">
 </p>
+
+## Insights: the route network, analysed
+
+[![The 2,500 busiest connections between airports, drawn as great circles on an equal-area map](docs/screenshots/insights.png)](https://eviius.github.io/FlightTracker/insights.html)
+
+A second page treats the 630,481 callsign routes behind the tracker as a graph of 3,819 airports and 47,635 connections, and asks what shape that network has. Every number in its text is computed from the data:
+
+- **Bridges, not just hubs.** Betweenness centrality finds the airports that connect one region to the rest. Perth has fewer destinations than 272 other airports, but only 8 do more to hold the network together.
+- **Resilience.** Close the 100 most central airports and another 451 are cut off from the network. Close 100 at random and 17 are.
+- **Blocs.** Louvain community detection finds seven blocs that don't follow the continents (modularity 0.55). Africa divides between a Paris–Frankfurt bloc and a Dubai–Doha bloc; Russia groups with Central Asia.
+- **A small world.** Any two airports are 3.3 flights apart on average; the hardest trip takes 10.
+- **Airline strategy.** 95% of Finnair's routes start or end in Helsinki; at Wizz Air's busiest airport it's 11%.
+- **A day of flying**, from the simulation and labelled as such: traffic peaks at 16:00 UTC, and each region's busiest hour follows the sun west.
+
+`npm run insights` computes all of it offline in about ten seconds from the published reference data, deterministically, with the repository's own unit-tested graph code ([`scripts/lib/graph.ts`](scripts/lib/graph.ts)), and writes one 350 KB file that the page reads. Methods and caveats: [docs/insights.md](docs/insights.md).
 
 ## Why it was rebuilt
 
@@ -100,7 +115,7 @@ npm test            # unit tests (Vitest)
 npm run build && npm run test:e2e
 ```
 
-The unit tests cover geodesy, simulation determinism, provider parsing against real responses recorded from OpenSky and adsb.lol, the cache, backoff and credit-budget logic, the wire format and the client-side store. The end-to-end tests run the production build in Chromium against the offline mock: simulation and search, live mode, the fallback when live data fails, and keyboard control. [CI](.github/workflows/ci.yml) runs all of it on every push and pull request.
+The unit tests cover the graph algorithms behind the Insights page, geodesy, simulation determinism, provider parsing against real responses recorded from OpenSky and adsb.lol, the cache, backoff and credit-budget logic, the wire format and the client-side store. The end-to-end tests run the production build in Chromium against the offline mock: simulation and search, live mode, the fallback when live data fails, keyboard control, and the Insights page. [CI](.github/workflows/ci.yml) runs all of it on every push and pull request.
 
 ## Deploy
 
@@ -119,11 +134,11 @@ It runs anywhere Node or Docker does. The repository includes a [Dockerfile](Doc
 | [OpenSky Network](https://opensky-network.org) | Worldwide live positions | Free for non-commercial use |
 | [adsb.lol](https://adsb.lol) | Regional and per-aircraft live data | ODbL 1.0 |
 | [Virtual Radar Server standing data](https://github.com/vradarserver/standing-data) | Routes, airlines, aircraft types, fleets | CC0 1.0 |
-| [OurAirports](https://ourairports.com/data/) | Airport size and scheduled service | Public domain |
+| [OurAirports](https://ourairports.com/data/) | Airport size, continent and scheduled service | Public domain |
 | [OpenFreeMap](https://openfreemap.org), [OpenMapTiles](https://openmaptiles.org), [OpenStreetMap](https://www.openstreetmap.org/copyright) | Basemap tiles | ODbL (OSM data) |
 | [Natural Earth](https://www.naturalearthdata.com) | Offline ocean layer | Public domain |
 
-`npm run data` rebuilds everything in [`public/data`](public/data) from pinned sources and writes a lineage and quality report to [`public/data/meta.json`](public/data/meta.json). Details in [docs/data-sources.md](docs/data-sources.md).
+`npm run data` rebuilds everything in [`public/data`](public/data) from pinned sources and writes a lineage and quality report to [`public/data/meta.json`](public/data/meta.json); `npm run insights` then rebuilds the analysis. Details in [docs/data-sources.md](docs/data-sources.md).
 
 ## Layout
 
@@ -136,7 +151,8 @@ src/
   data/        Feeds, traffic store, reference data, route lookup
   map/         Map style, deck.gl renderer, overlays
   sim/         Simulation engine, flight profiles, schedule, worker
-scripts/       Data pipeline and the offline mock of the live providers
+  insights/    The Insights page: report, SVG chart kit, equal-area maps
+scripts/       Data pipeline, network analysis, and the offline mock of the live providers
 tests/         Unit tests and recorded API fixtures
 e2e/           Playwright tests
 docs/          Architecture, deployment, data sources, decision records
